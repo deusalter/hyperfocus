@@ -32,10 +32,7 @@ export default function DumpScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <View className="flex-1" style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 + keyboard }}>
-        <ScreenHeader
-          title="Brain dump"
-          subtitle="Empty your head. No organizing yet: type, hit return, repeat. You'll sort it after."
-        />
+        <ScreenHeader title="Brain dump" />
 
         <View
           className="bg-surface border border-soft flex-row items-center mt-3.5"
