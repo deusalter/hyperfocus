@@ -96,8 +96,15 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
+          "microphonePermission": "Hyperfocus listens only while you dictate into a brain dump. What you say is turned into text on your phone and never leaves it.",
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Hyperfocus listens only while you dictate into a brain dump. What you say is turned into text on your phone and never leaves it.",
+          "speechRecognitionPermission": "Turns what you say into brain dump items, on your phone."
         }
       ],
       [

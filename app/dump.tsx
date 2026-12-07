@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react'
-import { View, Text, TextInput, Pressable, ScrollView } from 'react-native'
+import { View, Text, TextInput, Pressable, ScrollView, Linking, AccessibilityInfo } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import PressableScale from '@/components/ui/PressableScale'
-import { CloseIcon, PlusIcon } from '@/components/ui/Icon'
+import { CloseIcon, MicIcon, PlusIcon, StopIcon } from '@/components/ui/Icon'
 import Group, { Divider } from '@/components/ui/Group'
 import { useApp } from '@/store/AppStore'
 import { MAX_TITLE } from '@/lib/tasks'
 import { TITLE_SCALE, useColors } from '@/lib/theme'
 import { useKeyboardPadding } from '@/lib/keyboard'
+import { useDictation } from '@/lib/dictation'
 
 export default function DumpScreen() {
   const palette = useColors()
@@ -20,6 +21,10 @@ export default function DumpScreen() {
   const inputRef = useRef<TextInput>(null)
   // the keyboard stays up the whole time, so Sort has to sit above it
   const keyboard = useKeyboardPadding()
+  const dictation = useDictation((items) => {
+    items.forEach(addToInbox)
+    AccessibilityInfo.announceForAccessibility(items.length === 1 ? 'Added 1 item' : `Added ${items.length} items`)
+  })
 
   const submit = () => {
     if (!draft.trim()) return
@@ -55,6 +60,18 @@ export default function DumpScreen() {
             // past twice its size the field and Sort can't both stay above the keyboard
             maxFontSizeMultiplier={TITLE_SCALE}
           />
+          {dictation.available && (
+            <PressableScale
+              haptic
+              onPress={dictation.toggle}
+              className={`${dictation.listening ? 'bg-accent' : 'bg-accent-soft'} items-center justify-center`}
+              style={{ width: 40, height: 40, borderRadius: 13 }}
+              accessibilityLabel={dictation.listening ? 'Stop dictating' : 'Dictate'}
+              accessibilityHint={dictation.listening ? undefined : 'Say a few things, pausing between them'}
+            >
+              {dictation.listening ? <StopIcon /> : <MicIcon />}
+            </PressableScale>
+          )}
           <PressableScale
             haptic
             onPress={submit}
@@ -65,6 +82,25 @@ export default function DumpScreen() {
             <PlusIcon />
           </PressableScale>
         </View>
+
+        {dictation.listening && (
+          <Text
+            className="font-hk500 text-accent text-subhead"
+            style={{ marginTop: 10, paddingHorizontal: 4 }}
+            numberOfLines={3}
+            accessibilityLiveRegion="polite"
+          >
+            {dictation.heard || 'Listening…'}
+          </Text>
+        )}
+        {dictation.denied && !dictation.listening && (
+          <Text className="font-hk400 text-muted text-footnote" style={{ marginTop: 10, paddingHorizontal: 4 }}>
+            Dictation needs the microphone and speech recognition.{' '}
+            <Text className="font-hk600 text-accent" onPress={() => Linking.openSettings()} accessibilityRole="link">
+              Open Settings
+            </Text>
+          </Text>
+        )}
 
         <Text className="font-hk600 text-muted text-footnote" style={{ marginTop: 18 }}>
           {inbox.length} captured

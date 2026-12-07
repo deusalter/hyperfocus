@@ -73,6 +73,26 @@ export function PlusIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
   )
 }
 
+export function MicIcon({ size = 18, color, strokeWidth = 2.2 }: IconProps) {
+  const palette = useColors()
+  const s = stroke(color ?? palette.accent, strokeWidth)
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" {...s} />
+      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" {...s} />
+    </Svg>
+  )
+}
+
+export function StopIcon({ size = 14, color }: IconProps) {
+  const palette = useColors()
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill={color ?? palette.onAccent} />
+    </Svg>
+  )
+}
+
 export function PlayIcon({ size = 14, color }: IconProps) {
   const palette = useColors()
   return (
