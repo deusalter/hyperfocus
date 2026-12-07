@@ -25,8 +25,15 @@ export interface FocusSession {
  */
 export const STALE_SESSION_MS = 12 * 60 * 60 * 1000
 
-/** The session lengths on offer. */
-export const FOCUS_OPTIONS = [15, 25, 45]
+/**
+ * What the session-length dial covers. Five-minute steps, so a drag clicks
+ * through detents rather than landing on 37. Ninety at the top: past that a
+ * session is better as two, and a session can still be stretched while it runs.
+ */
+export const FOCUS_RANGE = { min: 5, max: 90, step: 5 }
+
+/** Lengths written around the dial, each a tap away. */
+export const FOCUS_MARKS = [5, 15, 25, 45, 60, 90]
 
 /**
  * The length of a "just five minutes" start. Short enough that saying yes costs

@@ -25,8 +25,9 @@ import { isCanvasUrl } from '@/lib/feed'
 import { PRIVACY_URL, SUPPORT_URL } from '@/lib/links'
 import { notificationsAllowed, requestNotifications } from '@/lib/notifications'
 import { REMINDER_HOURS } from '@/lib/reminders'
-import { FOCUS_OPTIONS } from '@/lib/session'
-import { SOUNDS, SOUND_ORDER, previewSound } from '@/lib/sound'
+import { previewSound } from '@/lib/sound'
+import DurationDial from '@/components/DurationDial'
+import SoundPicker from '@/components/SoundPicker'
 import { TITLE_SCALE, useColors } from '@/lib/theme'
 import { largeContent } from '@/lib/a11y'
 import { SoundKind } from '@/lib/types'
@@ -480,6 +481,9 @@ export default function YouScreen() {
   const { settings, updateSettings, showedUp, companionLevel, focus, exportData, resetAll } = useApp()
   const [editingName, setEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState(settings.name)
+  const [dialWidth, setDialWidth] = useState(0)
+  // the page holds still while the dial's knob is being dragged
+  const [scrollLocked, setScrollLocked] = useState(false)
 
   const version = Constants.expoConfig?.version ?? ''
   const reminderOn = settings.reminderHour != null
@@ -557,6 +561,7 @@ export default function YouScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets
+        scrollEnabled={!scrollLocked}
       >
         <Animated.View entering={FadeInUp.duration(260)}>
           <Text
@@ -624,41 +629,31 @@ export default function YouScreen() {
           <SectionLabel>Focus</SectionLabel>
           <Card style={{ paddingHorizontal: 16, paddingVertical: 14 }}>
             <Text className="font-hk700 text-ink text-subhead">Session length</Text>
-            <View className="mt-2.5">
-              <Segments
-                groupLabel="Session length"
-                value={settings.focusLen}
-                onChange={(n) => updateSettings({ focusLen: n })}
-                options={FOCUS_OPTIONS.map((n) => ({
-                  value: n,
-                  label: `${n}m`,
-                  a11y: `${n} minutes`,
-                }))}
-              />
+            <View
+              className="mt-3"
+              onLayout={(e) => setDialWidth(Math.round(e.nativeEvent.layout.width))}
+            >
+              {dialWidth > 0 && (
+                <DurationDial
+                  width={dialWidth}
+                  value={settings.focusLen}
+                  onChange={(n) => updateSettings({ focusLen: n })}
+                  onDragging={(held) => setScrollLocked(held)}
+                />
+              )}
             </View>
-            <Text className="font-hk400 text-muted text-footnote mt-2">
+            <Text className="font-hk400 text-muted text-footnote text-center mt-1">
               You can always add or take off time during a session.
             </Text>
 
-            <View style={{ height: 1, backgroundColor: palette.soft, marginVertical: 14 }} />
+            <View style={{ height: 1, backgroundColor: palette.soft, marginVertical: 16 }} />
 
             <Text className="font-hk700 text-ink text-subhead">Focus sound</Text>
-            <View className="mt-2.5">
-              <Segments
-                groupLabel="Focus sound"
-                value={sound}
-                onChange={chooseSound}
-                options={SOUND_ORDER.map((k) => ({
-                  value: k,
-                  label: k === 'off' ? 'Off' : SOUNDS[k].short,
-                  a11y: k === 'off' ? 'Off' : SOUNDS[k].label,
-                }))}
-              />
+            <View className="mt-3">
+              <SoundPicker value={sound} onChange={chooseSound} />
             </View>
-            <Text className="font-hk400 text-muted text-footnote mt-2">
-              {sound === 'off'
-                ? 'Plays during sessions and mixes with your own music.'
-                : `${SOUNDS[sound].blurb}. Plays during sessions and mixes with your own music.`}
+            <Text className="font-hk400 text-muted text-footnote mt-2.5">
+              Plays during sessions and mixes with your own music.
             </Text>
           </Card>
 
